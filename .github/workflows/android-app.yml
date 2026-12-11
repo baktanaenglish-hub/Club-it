@@ -23,7 +23,7 @@ jobs:
     env:
       # Optional, under Settings -> Secrets and variables -> Actions:
       # ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS give a fixed signing key,
-      # so a new version installs over the old one. Without them, uninstall the old app first.
+      # instead of the fixed key committed in android/signing.
       KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
     steps:
       - uses: actions/checkout@v4

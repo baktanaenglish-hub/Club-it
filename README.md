@@ -98,7 +98,7 @@ dotnet build src/ClubIt.Mobile -f net10.0-ios -t:Run       # סימולטור iO
 
 - **העמוד:** `android/app/src/main/assets/index.html`. כדי להוסיף מועדון או הטבות עורכים את `CLUBS` ו-`DATA` בקובץ הזה.
 - **בנייה:** ה-workflow `Club it app` בונה APK בכל שינוי ב-`android/` ומפרסם אותו ב-Release בשם `app-latest`.
-- **התקנה:** בטלפון נכנסים לדף ה-Release ומורידים את `ClubIt.apk`. בלי מפתח חתימה קבוע (אותם שלושה Secrets כמו למעלה) צריך להסיר את הגרסה הקודמת לפני שמתקינים חדשה.
+- **התקנה:** בטלפון נכנסים לדף ה-Release ומורידים את `ClubIt.apk`. האפליקציה נחתמת במפתח קבוע מ-`android/signing`, אז גרסה חדשה מותקנת מעל הקודמת ושומרת את הנתונים.
 
 ## בדיקות
 

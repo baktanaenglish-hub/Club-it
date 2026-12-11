@@ -18,13 +18,19 @@ android {
     }
 
     signingConfigs {
-        // Optional fixed key from GitHub secrets, so a new version installs over the old one.
-        if (System.getenv("KEYSTORE_FILE")) {
-            fixed {
+        // A fixed key, so a new version installs over the old one and keeps the data on the phone.
+        // GitHub secrets win if set; otherwise the key committed in android/signing (see its README).
+        fixed {
+            if (System.getenv("KEYSTORE_FILE")) {
                 storeFile file(System.getenv("KEYSTORE_FILE"))
                 storePassword System.getenv("KEYSTORE_PASSWORD")
                 keyAlias System.getenv("KEY_ALIAS")
                 keyPassword System.getenv("KEYSTORE_PASSWORD")
+            } else {
+                storeFile rootProject.file("signing/clubit.keystore")
+                storePassword "clubit-public"
+                keyAlias "clubit"
+                keyPassword "clubit-public"
             }
         }
     }
@@ -32,7 +38,7 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig System.getenv("KEYSTORE_FILE") ? signingConfigs.fixed : signingConfigs.debug
+            signingConfig signingConfigs.fixed
         }
     }
 
