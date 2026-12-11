@@ -4,6 +4,12 @@
     <!-- Only for the Rubik font and for opening club pages. The benefits list is inside the app. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Club apps a benefit can open directly. -->
+    <queries>
+        <package android:name="com.onoapps.cal4u" />
+        <package android:name="com.hapoalim.loyalty" />
+    </queries>
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"

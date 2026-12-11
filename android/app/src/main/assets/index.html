@@ -56,7 +56,7 @@ main{max-width:760px;margin:auto;padding:0 16px calc(96px + env(safe-area-inset-
 .go{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;height:44px;border-radius:10px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;font-size:15px}
 .note{font-size:13px;color:var(--mute);margin-top:6px}
 .empty{text-align:center;padding:40px 10px;color:var(--mute)}
-nav.tabs{position:fixed;inset:auto 0 0 0;z-index:9;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs{position:fixed;inset:auto 0 0 0;z-index:9;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:500}
 nav.tabs a svg{width:24px;height:24px}
 nav.tabs a[aria-current=page]{color:var(--acc)}
@@ -78,6 +78,21 @@ h2{font-size:22px;margin:18px 0 6px}
 .small{font-size:13px;color:var(--mute)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .view[hidden]{display:none}
+.mine{background:var(--card);border-radius:14px;padding:14px 16px;border:2px solid var(--acc);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.mine .bal{font-size:24px;font-weight:800;white-space:nowrap;text-align:center}
+.mine .bal small{display:block;font-size:12px;font-weight:500;color:var(--mute)}
+.mine .acts{grid-column:1/-1;display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.mine .acts input{width:110px}
+.t-mine{background:var(--acc2);color:var(--acc)}.t-old{background:var(--line);color:var(--mute)}
+.sec{font-size:15px;font-weight:700;margin:14px 2px 8px}
+.form{background:var(--card);border-radius:14px;padding:4px 16px 14px;margin-bottom:14px}
+.form summary{font-weight:700;padding:12px 0;cursor:pointer}
+.form label{display:block;font-size:14px;font-weight:500;margin:10px 0 4px}
+.fld{width:100%;height:46px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;padding:0 12px}
+.btn{height:44px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font:inherit;font-weight:600;padding:0 16px;cursor:pointer}
+.btn.lite{background:none;color:var(--ink);border:1.5px solid var(--line)}
+.btn.del{background:none;color:var(--acc);border:1.5px solid var(--acc)}
+.form .btn{width:100%;margin-top:14px}
 @media (prefers-reduced-motion:reduce){.sw span,.sw span::after{transition:none}}
 </style>
 </head>
@@ -108,6 +123,29 @@ h2{font-size:22px;margin:18px 0 6px}
     <div class="list" id="fres"></div>
   </section>
 
+  <section class="view" id="v-mine" hidden>
+    <h2>הקופונים שלי</h2>
+    <p class="small">שוברים, תווים וכרטיסים שכבר קנית, עם היתרה שנשארה. הם נשמרים רק בטלפון הזה, ומופיעים בחיפוש כשמחפשים חנות שאפשר לממש בה אותם.</p>
+    <details class="form" id="addbox">
+      <summary>+ הוספת קופון</summary>
+      <form id="addform">
+        <label for="m-name">מה זה</label>
+        <input class="fld" id="m-name" required placeholder="למשל: תו BuyMe, שובר שופרסל">
+        <label for="m-stores">איפה אפשר לממש (אפשר כמה, עם פסיק)</label>
+        <input class="fld" id="m-stores" placeholder="למשל: שופרסל, אדידס, רמי לוי">
+        <label for="m-bal">כמה נשאר (₪)</label>
+        <input class="fld" id="m-bal" type="number" inputmode="decimal" min="0" step="0.01">
+        <label for="m-exp">בתוקף עד (לא חובה)</label>
+        <input class="fld" id="m-exp" type="date">
+        <label for="m-note">הערה (לא חובה)</label>
+        <input class="fld" id="m-note" placeholder="למשל: נמצא באפליקציית כאל">
+        <button class="btn" type="submit">שמירה</button>
+      </form>
+    </details>
+    <p class="count" id="mcnt"></p>
+    <div class="list" id="mlist"></div>
+  </section>
+
   <section class="view" id="v-clubs" hidden>
     <h2>המועדונים שלי</h2>
     <p class="small">מה שמכובה כאן לא יופיע בחיפוש ובבילויים.</p>
@@ -119,6 +157,7 @@ h2{font-size:22px;margin:18px 0 6px}
 <nav class="tabs" aria-label="ניווט">
   <a href="#search" data-v="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg>חיפוש חנות</a>
   <a href="#fun" data-v="fun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 1 0-4V4H3z" transform="translate(0 2)"/><path d="M14 6v2m0 3v2m0 3v2"/></svg>בילויים</a>
+  <a href="#mine" data-v="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M9 7v10" stroke-dasharray="2 2"/></svg>הקופונים שלי</a>
   <a href="#clubs" data-v="clubs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>המועדונים שלי</a>
 </nav>
 
@@ -295,6 +334,16 @@ const DATA=[
 ["poalim","חופשות","עד 20% הנחה דרך TripZone","","","travel","חו\"ל",PW,"טריפזון טיסה מלון",""]
 ].map(([club,brand,what,price,was,cat,place,link,kw,note],i)=>({id:i,club,brand,what,price,was,cat,place,link:link==="V"?VO:link,kw:kw||"",note:note||"",app:link==="V"}));
 
+/* ===== פתיחה ישירה של אפליקציית המועדון (רק בתוך אפליקציית Club it לאנדרואיד) ===== */
+const IN_APP=/ClubItApp/.test(navigator.userAgent);
+const APPS={cal:{pkg:"com.onoapps.cal4u",fb:VO,label:"לקנות באפליקציית כאל"},poalim:{pkg:"com.hapoalim.loyalty",fb:PW,label:"לפתוח באפליקציית Wonder"}};
+const appUrl=a=>`intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${a.pkg};S.browser_fallback_url=${encodeURIComponent(a.fb)};end`;
+function goLink(b){
+  const a=b.app?APPS.cal:b.club==="poalim"?APPS.poalim:null;
+  if(a)return IN_APP?[appUrl(a),a.label]:[b.link,b.app?"איך מממשים באפליקציית כאל":"איך מממשים באפליקציית Wonder"];
+  return [b.link,"לדף ההטבה"];
+}
+
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>String(s).toLowerCase().replace(/[֑-ׇ]/g,"").replace(/[׳'"״`.\-&]/g,"").replace(/ך/g,"כ").replace(/ם/g,"מ").replace(/ן/g,"נ").replace(/ף/g,"פ").replace(/ץ/g,"צ").replace(/\s+/g," ").trim();
@@ -303,6 +352,7 @@ const nf=n=>Number(n).toLocaleString("he-IL",{maximumFractionDigits:1});
 let store={};try{store=JSON.parse(localStorage.getItem("clubit")||"{}")}catch(e){}
 const save=()=>{try{localStorage.setItem("clubit",JSON.stringify(store))}catch(e){}};
 store.on=store.on||{};
+store.mine=Array.isArray(store.mine)?store.mine:[];
 const isOn=c=>store.on[c]!==false;
 let cat=store.cat||"all",fcat="all";
 
@@ -314,14 +364,14 @@ function card(b){
   const right=hasP?`<div class="price">${nf(b.price)} ₪</div>${b.was?`<div class="was">${nf(b.was)} ₪</div>`:""}${pts||(pct>0?`<div class="off">${pct}%-</div>`:"")}`
     :b.club==="htz"?`<div class="mem">מחיר<br>למנויים</div>${b.note?`<div class="off">${esc(b.note.replace("PRO²: ",""))}</div>`:""}`
     :pts?`<div class="mem">רק<br>נקודות</div>${pts}`:`<div class="mem">הנחה</div>`;
-  const where=b.app||b.club==="poalim"?"איך מממשים באפליקציה":"לפרטים ומימוש";
+  const [href,where]=goLink(b);
   return `<article class="cp"><div class="l">
     <div class="meta"><span class="tag ${c.cls}">${esc(c.name)}</span>${b.place?`<span class="tag t-pl">${esc(b.place)}</span>`:""}</div>
     <h3 class="brand">${esc(b.brand)}</h3><p class="what">${esc(b.what)}</p>
     ${b.app?`<p class="note">קונים באפליקציית כאל. המלאי משתנה.</p>`:""}
     ${b.club==="poalim"?`<p class="note">מממשים באפליקציית Wonder${b.note?", בכסף ובנקודות":""}. ההטבות מתחלפות.</p>`:""}
     ${b.note&&b.club==="htz"?`<p class="note">${esc(b.note)} בהנחה למחזיקי כרטיס הייטקזון PRO²</p>`:""}
-    <a class="go" href="${esc(b.link)}" target="_blank" rel="noopener">${where} ←</a>
+    <a class="go" href="${esc(href)}" target="_blank" rel="noopener">${where} ←</a>
   </div><div class="r">${right}</div></article>`;
 }
 const top=c=>c.split(":")[0];
@@ -336,8 +386,53 @@ function render(){
   const clubs=Object.keys(CLUBS).filter(isOn).map(k=>CLUBS[k].name);
   $("#sub").textContent=clubs.length?"הטבות מ"+(clubs.length>1?clubs.slice(0,-1).join(", ")+" ו"+clubs.at(-1):clubs[0])+", במקום אחד":"אין מועדון פעיל. אפשר להדליק אחד במועדונים שלי";
   $("#cnt").textContent=q?(r.length?`${cnt(r.length)} ל"${$("#q").value.trim()}"`:""):cnt(r.length);
-  $("#res").innerHTML=r.length?r.map(card).join(""):`<div class="empty">לא מצאתי הטבה ל"${esc($("#q").value.trim())}" במועדונים שבחרת.<br>כדאי לנסות שם אחר של החנות, או לבדוק אם כל המועדונים דלוקים.</div>`;
+  const mine=q?mineMatch(q):[];
+  $("#res").innerHTML=(mine.length?`<p class="sec">מהקופונים שלך</p>${mine.map(mineCard).join("")}<p class="sec">הטבות מהמועדונים</p>`:"")+(r.length?r.map(card).join(""):`<div class="empty">לא מצאתי הטבה ל"${esc($("#q").value.trim())}" במועדונים שבחרת.<br>כדאי לנסות שם אחר של החנות, או לבדוק אם כל המועדונים דלוקים.</div>`);
 }
+/* ===== הקופונים שלי ===== */
+const today=()=>new Date().toISOString().slice(0,10);
+const expired=m=>m.exp&&m.exp<today();
+const fmtDate=d=>d?d.split("-").reverse().join("."):"";
+function mineMatch(q){
+  const words=q.split(" ");
+  return store.mine.filter(m=>{const h=norm(m.name+" "+(m.stores||[]).join(" ")+" "+(m.note||""));return words.every(w=>h.includes(w))})
+    .sort((a,b)=>(expired(a)?1:0)-(expired(b)?1:0));
+}
+function mineCard(m){
+  const st=(m.stores||[]).join(", ");
+  const used=m.bal!==""&&Number(m.bal)<=0;
+  const tag=expired(m)?`<span class="tag t-old">פג תוקף</span>`:used?`<span class="tag t-old">נוצל</span>`:`<span class="tag t-mine">שלי</span>`;
+  return `<article class="mine" data-id="${m.id}"><div>
+    <div class="meta">${tag}${m.exp?`<span class="tag t-pl">עד ${esc(fmtDate(m.exp))}</span>`:""}</div>
+    <h3 class="brand">${esc(m.name)}</h3>
+    ${st?`<p class="what">מממשים ב: ${esc(st)}</p>`:""}
+    ${m.note?`<p class="note">${esc(m.note)}</p>`:""}
+  </div><div class="bal">${m.bal===""?"":nf(m.bal)+" ₪"}<small>${m.bal===""?"":"נשאר"}</small></div></article>`;
+}
+function renderMine(){
+  const list=store.mine.slice().sort((a,b)=>(expired(a)?1:0)-(expired(b)?1:0));
+  const tot=list.filter(m=>!expired(m)&&m.bal!=="").reduce((t,m)=>t+Number(m.bal),0);
+  $("#mcnt").textContent=list.length?`${list.length===1?"קופון אחד":list.length+" קופונים"}${tot?`, יתרה של ${nf(tot)} ₪ בתוקף`:""}`:"";
+  $("#mlist").innerHTML=list.length?list.map(m=>mineCard(m).replace(/<\/article>$/,`<div class="acts">
+      <label class="small" for="b-${m.id}">יתרה</label><input class="fld" id="b-${m.id}" type="number" inputmode="decimal" min="0" step="0.01" value="${m.bal}">
+      <button class="btn lite" type="button" data-save="${m.id}">עדכון יתרה</button>
+      <button class="btn del" type="button" data-del="${m.id}">מחיקה</button></div></article>`)).join("")
+    :`<div class="empty">עוד אין כאן קופונים.<br>אפשר להוסיף שובר או תו שקנית, ואז הוא יופיע בחיפוש של החנות.</div>`;
+}
+$("#addform").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=$("#m-name").value.trim();if(!name)return;
+  const stores=$("#m-stores").value.split(/[,،\n]/).map(x=>x.trim()).filter(Boolean);
+  const bal=$("#m-bal").value===""?"":Math.max(0,Number($("#m-bal").value));
+  store.mine.push({id:Date.now().toString(36),name,stores,bal,exp:$("#m-exp").value||"",note:$("#m-note").value.trim()});
+  save();e.target.reset();$("#addbox").open=false;renderMine();
+});
+$("#mlist").addEventListener("click",e=>{
+  const s=e.target.closest("[data-save]"),d=e.target.closest("[data-del]");
+  if(s){const m=store.mine.find(x=>x.id===s.dataset.save);const v=$("#b-"+m.id).value;m.bal=v===""?"":Math.max(0,Number(v));save();renderMine();}
+  if(d){const m=store.mine.find(x=>x.id===d.dataset.del);if(confirm(`למחוק את "${m.name}"?`)){store.mine=store.mine.filter(x=>x!==m);save();renderMine();}}
+});
+
 function renderFun(){
   const on=DATA.filter(b=>isOn(b.club)&&(b.cat.startsWith("fun")||b.cat==="spa"));
   $("#funcats").innerHTML=Object.entries(FUN).map(([k,v])=>`<button class="chip" data-f="${k}" aria-pressed="${k===fcat}">${v}</button>`).join("");
@@ -353,10 +448,10 @@ function renderClubs(){
       <p>${esc(c.about)}</p><ul>${c.links.map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul></div>`}).join("");
 }
 function show(){
-  let v=location.hash.slice(1);if(!["search","fun","clubs"].includes(v))v="search";
-  for(const s of ["search","fun","clubs"])$("#v-"+s).hidden=s!==v;
+  let v=location.hash.slice(1);if(!["search","fun","mine","clubs"].includes(v))v="search";
+  for(const s of ["search","fun","mine","clubs"])$("#v-"+s).hidden=s!==v;
   document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-  if(v==="search")render();else if(v==="fun")renderFun();else renderClubs();
+  if(v==="search")render();else if(v==="fun")renderFun();else if(v==="mine")renderMine();else renderClubs();
   window.scrollTo(0,0);
 }
 $("#q").addEventListener("input",render);
